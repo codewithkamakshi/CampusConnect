@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration · {{ college_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card" style="max-width: 620px;">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h1>Student Registration</h1>
+            <p>Create your CampusConnect student account to access campus services</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <div class="form-group form-full">
+                    <label for="name">Full Name *</label>
+                    <input class="form-control" type="text" id="name" name="name" required placeholder="e.g. Aryan Verma" autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Campus Email *</label>
+                    <input class="form-control" type="email" id="email" name="email" required placeholder="e.g. aryan@campusconnect.edu">
+                </div>
+
+                <div class="form-group">
+                    <label for="roll_number">Roll Number / Student ID *</label>
+                    <input class="form-control" type="text" id="roll_number" name="roll_number" required placeholder="e.g. BCA-2024-055">
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department / Course *</label>
+                    <select class="form-control" id="department" name="department" required>
+                        <option value="Department of Computer Applications (BCA)">Computer Applications (BCA)</option>
+                        <option value="Department of Computer Science & Engineering (B.Tech)">Computer Science & Engineering (B.Tech)</option>
+                        <option value="Department of Information Technology">Information Technology (B.Sc IT)</option>
+                        <option value="Department of Management Studies (BBA)">Management Studies (BBA)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="semester">Semester *</label>
+                    <select class="form-control" id="semester" name="semester" required>
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                        <option value="Semester 3" selected>Semester 3</option>
+                        <option value="Semester 4">Semester 4</option>
+                        <option value="Semester 5">Semester 5</option>
+                        <option value="Semester 6">Semester 6</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input class="form-control" type="password" id="password" name="password" required placeholder="At least 6 characters">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password *</label>
+                    <input class="form-control" type="password" id="confirm_password" name="confirm_password" required placeholder="Re-enter password">
+                </div>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <button type="submit" class="button button-primary" style="width: 100%;">
+                    <i class="fa-solid fa-check" style="margin-right: 8px;"></i> Complete Registration
+                </button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already registered? <a href="{{ url_for('login') }}">Sign in here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

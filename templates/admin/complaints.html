@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Complaints · {{ college_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Administration Grievance Desk</p>
+                <h1>Student Complaints Management</h1>
+                <p>Review student reports, assign investigation status, and provide official resolution remarks.</p>
+            </div>
+            <div>
+                <a href="{{ url_for('admin_dashboard') }}" class="button button-secondary btn-sm">
+                    <i class="fa-solid fa-arrow-left"></i> Admin Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <nav class="tab-nav" style="margin-bottom: 24px;">
+            <a class="tab-btn {% if not current_status %}active{% endif %}" href="{{ url_for('admin_complaints') }}">
+                <i class="fa-solid fa-layer-group"></i> All ({{ total_count }})
+            </a>
+            <a class="tab-btn {% if current_status == 'Pending' %}active{% endif %}" href="{{ url_for('admin_complaints', status='Pending') }}">
+                <i class="fa-solid fa-clock"></i> Pending ({{ pending_count }})
+            </a>
+            <a class="tab-btn {% if current_status == 'In Progress' %}active{% endif %}" href="{{ url_for('admin_complaints', status='In Progress') }}">
+                <i class="fa-solid fa-spinner"></i> In Progress ({{ progress_count }})
+            </a>
+            <a class="tab-btn {% if current_status == 'Resolved' %}active{% endif %}" href="{{ url_for('admin_complaints', status='Resolved') }}">
+                <i class="fa-solid fa-circle-check"></i> Resolved ({{ resolved_count }})
+            </a>
+        </nav>
+
+        {% if complaints %}
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            {% for c in complaints %}
+            <div class="form-card" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
+                            <span class="badge badge-info">{{ c.category }}</span>
+                            <span style="font-size: 0.88rem; color: var(--muted);"><i class="fa-solid fa-ticket"></i> #CMP-{{ c.id }}</span>
+                        </div>
+                        <h2 style="font-size: 1.35rem; color: var(--blue-900); margin: 0;">{{ c.title }}</h2>
+                        <p style="color: var(--muted); font-size: 0.92rem; margin-top: 4px;">
+                            Submitted by <strong>{{ c.student_name }}</strong> ({{ c.student_email }}) on {{ c.created_at | pretty_date }}
+                        </p>
+                    </div>
+
+                    <div>
+                        {% if c.status == 'Resolved' %}
+                        <span class="badge badge-resolved" style="font-size: 0.92rem;"><i class="fa-solid fa-circle-check"></i> Resolved</span>
+                        {% elif c.status == 'In Progress' %}
+                        <span class="badge badge-progress" style="font-size: 0.92rem;"><i class="fa-solid fa-spinner fa-spin"></i> In Progress</span>
+                        {% else %}
+                        <span class="badge badge-pending" style="font-size: 0.92rem;"><i class="fa-solid fa-clock"></i> Pending Review</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="background: #f8fafc; padding: 14px; border-radius: 10px; margin-bottom: 16px; border: 1px solid var(--line);">
+                    <p style="color: var(--ink); line-height: 1.6;">{{ c.description }}</p>
+                </div>
+
+                {% if c.admin_remark %}
+                <div class="timeline-remark" style="margin-bottom: 16px;">
+                    <strong><i class="fa-solid fa-reply"></i> Existing Admin Response:</strong>
+                    <p style="margin-top: 4px; color: var(--ink);">{{ c.admin_remark }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Admin Action Form -->
+                <form method="POST" action="{{ url_for('admin_update_complaint', complaint_id=c.id) }}" style="background: var(--bg); padding: 16px; border-radius: 12px; border: 1px solid var(--line);">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="status_{{ c.id }}">Update Resolution Status</label>
+                            <select class="form-control" id="status_{{ c.id }}" name="status" required>
+                                <option value="Pending" {% if c.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="In Progress" {% if c.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Resolved" {% if c.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="remark_{{ c.id }}">Official Admin Remark / Action Taken</label>
+                            <input class="form-control" type="text" id="remark_{{ c.id }}" name="admin_remark" value="{{ c.admin_remark or '' }}" placeholder="e.g. Technician dispatched / Hardware replaced...">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <button type="submit" class="button button-primary btn-sm">
+                            <i class="fa-solid fa-floppy-disk" style="margin-right: 6px;"></i> Update Complaint Status & Notes
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-note" style="text-align: center; padding: 36px 20px;">
+            <p style="font-size: 1.15rem; font-weight: 600; color: var(--muted);">No complaints match this filter.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

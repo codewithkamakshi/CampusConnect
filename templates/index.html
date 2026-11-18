@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}CampusConnect · Smart Campus Information Portal{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <p class="eyebrow">Department of Computer Applications</p>
+            <h1>Your campus information and student services in one portal.</h1>
+            <p class="lede">
+                Students access academic information and campus updates. Administrators publish
+                notices and manage student complaints from one place.
+            </p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="#notices">Read notices</a>
+                <a class="button button-secondary" href="#features">Explore the portal</a>
+            </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Latest campus update">
+            <p class="panel-label">Latest on campus</p>
+            {% if notices %}
+            <h2>{{ notices[0].title }}</h2>
+            <p>{{ notices[0].description }}</p>
+            <p class="meta">Posted {{ notices[0].created_at | pretty_date }}</p>
+            {% else %}
+            <h2>No notices yet</h2>
+            <p>When an administrator publishes a notice, it will show here.</p>
+            {% endif %}
+            {% if events %}
+            <div class="panel-next">
+                <span>Next event</span>
+                <strong>{{ events[0].name }}</strong>
+                <small>{{ events[0].event_date | pretty_date }} · {{ events[0].venue }}</small>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+
+<section class="stats" aria-label="Campus totals">
+    <div class="container stats-grid">
+        <article>
+            <strong>{{ notice_count }}</strong>
+            <span>Notices published</span>
+        </article>
+        <article>
+            <strong>{{ event_count }}</strong>
+            <span>Campus events</span>
+        </article>
+        <article>
+            <strong>6+</strong>
+            <span>Connected services</span>
+        </article>
+    </div>
+</section>
+
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-heading">
+            <p class="eyebrow">What the portal covers</p>
+            <h2>Student services, connected in one place.</h2>
+        </div>
+        <div class="card-grid">
+            <article class="info-card">
+                <span class="icon-badge"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i></span>
+                <h3>Student dashboard</h3>
+                <p>A home screen with recent notices, upcoming events, and a short complaint summary.</p>
+            </article>
+            <article class="info-card">
+                <span class="icon-badge"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
+                <h3>Notice board</h3>
+                <p>College announcements with a title, description, and date. Students read. Administrators edit.</p>
+            </article>
+            <article class="info-card">
+                <span class="icon-badge"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></span>
+                <h3>Campus events</h3>
+                <p>Upcoming events with the date and venue, from a workshop to the sports day.</p>
+            </article>
+            <article class="info-card">
+                <span class="icon-badge"><i class="fa-solid fa-comments" aria-hidden="true"></i></span>
+                <h3>Complaints</h3>
+                <p>Students submit a complaint and follow it from Pending to In Progress to Resolved.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-muted" id="notices">
+    <div class="container">
+        <div class="section-heading">
+            <p class="eyebrow">Notice board</p>
+            <h2>Recent announcements</h2>
+        </div>
+        {% if notices %}
+        <div class="list-grid">
+            {% for notice in notices %}
+            <article class="record-card">
+                <p class="meta">{{ notice.created_at | pretty_date }}</p>
+                <h3>{{ notice.title }}</h3>
+                <p>{{ notice.description }}</p>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-note">No notices have been published.</p>
+        {% endif %}
+    </div>
+</section>
+
+
+<section class="section section-muted" id="events">
+    <div class="container">
+        <div class="section-heading">
+            <p class="eyebrow">Campus events</p>
+            <h2>Coming up</h2>
+        </div>
+        {% if events %}
+        <div class="list-grid">
+            {% for event in events %}
+            <article class="record-card">
+                <p class="meta">{{ event.event_date | pretty_date }} · {{ event.venue }}</p>
+                <h3>{{ event.name }}</h3>
+                <p>{{ event.description }}</p>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-note">No events are scheduled.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section" id="access">
+    <div class="container">
+        <div class="section-heading">
+            <p class="eyebrow">Who signs in</p>
+            <h2>Two roles, two jobs.</h2>
+        </div>
+        <div class="role-grid">
+            <article class="role-card">
+                <h3><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> Student</h3>
+                <ul>
+                    <li>Register and sign in</li>
+                    <li>Read notices and campus events</li>
+                    <li>Submit a complaint and track its status</li>
+                </ul>
+            </article>
+            <article class="role-card">
+                <h3><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Administrator</h3>
+                <ul>
+                    <li>Sign in with the admin account</li>
+                    <li>Add, edit, and delete notices and manage campus information</li>
+                    <li>Review every complaint and update its status</li>
+                </ul>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

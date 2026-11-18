@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Notices & Announcements · {{ college_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Official Announcements</p>
+                <h1>Campus Notice Board</h1>
+                <p>Stay informed with all official notifications, schedules, and alerts from the college administration.</p>
+            </div>
+            {% if session.get('user_role') == 'admin' %}
+            <div>
+                <a href="{{ url_for('admin_notices') }}" class="button button-primary btn-sm">
+                    <i class="fa-solid fa-plus"></i> Publish Notice
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if notices %}
+        <div class="list-grid" style="grid-template-columns: 1fr; gap: 20px; max-width: 860px; margin: 0 auto;">
+            {% for notice in notices %}
+            <article class="record-card" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span class="meta"><i class="fa-regular fa-calendar" style="margin-right: 6px;"></i>{{ notice.created_at | pretty_date }}</span>
+                    <span class="badge badge-info"><i class="fa-solid fa-bullhorn"></i> Official</span>
+                </div>
+                <h3 style="font-size: 1.4rem; color: var(--blue-900); margin-bottom: 12px;">{{ notice.title }}</h3>
+                <p style="font-size: 1.05rem; line-height: 1.6; color: var(--ink);">{{ notice.description }}</p>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-note">No notices found.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

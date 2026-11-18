@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ college_name }}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+
+    {% block site_header %}
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand-mark" aria-hidden="true">
+                    <i class="fa-solid fa-building-columns"></i>
+                </span>
+                <span class="brand-text">
+                    <strong>CampusConnect</strong>
+                    <small>Smart Campus Information Portal</small>
+                </span>
+            </a>
+
+            <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+                <span class="sr-only">Open menu</span>
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+
+            <nav id="site-nav" class="site-nav" data-nav>
+                {% if session.get('user_id') %}
+                    {% if session.get('user_role') == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}"><i class="fa-solid fa-gauge"></i> Admin Panel</a>
+                        <a href="{{ url_for('admin_students') }}"><i class="fa-solid fa-users"></i> Students</a>
+                        <a href="{{ url_for('admin_notices') }}"><i class="fa-solid fa-bullhorn"></i> Manage Notices</a>
+                        <a href="{{ url_for('admin_assignments') }}"><i class="fa-solid fa-book-open"></i> Assignments</a>
+                        <a href="{{ url_for('admin_complaints') }}"><i class="fa-solid fa-comments"></i> Complaints Desk</a>
+                        <span class="nav-user">
+                            <span class="user-avatar"><i class="fa-solid fa-user-shield"></i></span>
+                            <span>{{ session.get('user_name', 'Admin') }}</span>
+                            <span class="role-tag">Admin</span>
+                        </span>
+                        <a class="button button-secondary btn-sm" href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+                    {% else %}
+                        <a href="{{ url_for('student_dashboard') }}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                        <a href="{{ url_for('attendance_view') }}"><i class="fa-solid fa-clipboard-check"></i> Attendance</a>
+                        <a href="{{ url_for('assignments_view') }}"><i class="fa-solid fa-book-open"></i> Assignments</a>
+                        <a href="{{ url_for('library_view') }}"><i class="fa-solid fa-book"></i> Library</a>
+                        <a href="{{ url_for('complaints_view') }}"><i class="fa-solid fa-comment-dots"></i> Complaints</a>
+                        <a href="{{ url_for('student_profile') }}" class="nav-user" title="View Profile">
+                            <span class="user-avatar"><i class="fa-solid fa-user-graduate"></i></span>
+                            <span>{{ session.get('user_name', 'Student') }}</span>
+                        </a>
+                        <a class="button button-secondary btn-sm" href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('home') }}#features">Features</a>
+                    <a href="{{ url_for('notices_view') }}">Notices</a>
+                    <a href="{{ url_for('home') }}#events">Events</a>
+                    <a class="button button-secondary btn-sm" href="{{ url_for('login') }}"><i class="fa-solid fa-right-to-bracket"></i> Sign In</a>
+                    <a class="button button-primary btn-sm" href="{{ url_for('register') }}"><i class="fa-solid fa-user-plus"></i> Register</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    {% endblock %}
+
+    <main id="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="container flash-wrap">
+                {% for category, message in messages %}
+                <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block site_footer %}
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p><strong>CampusConnect</strong> · Smart Campus Information Portal</p>
+            <p>Notices, events, and complaints for the Department of Computer Applications.</p>
+        </div>
+    </footer>
+    {% endblock %}
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

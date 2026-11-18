@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Register Complaint · {{ college_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width: 720px;">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Campus Grievance Desk</p>
+                <h1>Register a New Complaint</h1>
+                <p>Submit facility or service issues directly to campus administrators for swift redressal.</p>
+            </div>
+            <div>
+                <a href="{{ url_for('complaints_view') }}" class="button button-secondary btn-sm">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Complaints
+                </a>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <form method="POST" action="{{ url_for('new_complaint') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select class="form-control" id="category" name="category" required>
+                        <option value="" disabled selected>Select category...</option>
+                        <option value="Classroom">Classroom & Teaching Aids (Projector, AC, Boards)</option>
+                        <option value="Library">Library & Reading Hall (Wi-Fi, Books, Seating)</option>
+                        <option value="Infrastructure">Infrastructure (Restrooms, Elevators, Drinking Water)</option>
+                        <option value="Canteen">Canteen & Food Services</option>
+                        <option value="Other">Other Campus Queries / Services</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="title">Complaint Subject / Title *</label>
+                    <input class="form-control" type="text" id="title" name="title" required placeholder="e.g. Projector in Lab 2 not displaying HDMI input">
+                    <span class="form-hint">Summarize the issue in a short sentence.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Detailed Description *</label>
+                    <textarea class="form-control" id="description" name="description" rows="5" required placeholder="Describe the problem, classroom/location number, when it started, and how it impacts your study..."></textarea>
+                </div>
+
+                <div class="form-actions" style="margin-top: 24px;">
+                    <button type="submit" class="button button-primary">
+                        <i class="fa-solid fa-paper-plane" style="margin-right: 8px;"></i> Submit Complaint
+                    </button>
+                    <a href="{{ url_for('complaints_view') }}" class="button button-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

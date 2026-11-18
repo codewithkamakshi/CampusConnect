@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard · {{ college_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <!-- Admin Header -->
+        <div class="page-header" style="background: linear-gradient(135deg, var(--blue-900), #081e47); padding: 28px; border-radius: var(--radius); color: var(--white); margin-bottom: 28px;">
+            <div>
+                <p style="color: var(--blue-100); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; font-size: 0.85rem;">Administration Control Panel</p>
+                <h1 style="color: var(--white); font-size: 2.2rem; margin-top: 4px;">Campus Administration</h1>
+                <p style="color: #cbd5e1; margin-top: 6px; font-size: 1.05rem;">
+                    Manage enrolled students, publish official notices, and resolve student grievances.
+                </p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="{{ url_for('admin_notices') }}" class="button button-primary btn-sm">
+                    <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Post Notice
+                </a>
+                <a href="{{ url_for('admin_assignments') }}" class="button button-secondary btn-sm" style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);">Manage Assignments</a>
+                <a href="{{ url_for('admin_complaints') }}" class="button button-secondary btn-sm" style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);">
+                    <i class="fa-solid fa-comments" style="margin-right: 6px;"></i> Review Complaints
+                </a>
+            </div>
+        </div>
+
+        <!-- 4 Stat Counters -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-card-top">
+                    <span>Enrolled Students</span>
+                    <div class="metric-card-icon"><i class="fa-solid fa-users"></i></div>
+                </div>
+                <div class="metric-card-val">{{ student_count }}</div>
+                <div class="metric-card-sub">
+                    <a href="{{ url_for('admin_students') }}" style="color: var(--blue-700); font-weight: 600;">
+                        Manage student records &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-card-top">
+                    <span>Pending Complaints</span>
+                    <div class="metric-card-icon" style="background: #fee2e2; color: #dc2626;"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                </div>
+                <div class="metric-card-val" style="color: {% if pending_complaints_count > 0 %}#dc2626{% else %}#16a34a{% endif %};">
+                    {{ pending_complaints_count }}
+                </div>
+                <div class="metric-card-sub">
+                    <a href="{{ url_for('admin_complaints') }}" style="color: var(--blue-700); font-weight: 600;">
+                        Action required &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-card-top">
+                    <span>Published Notices</span>
+                    <div class="metric-card-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                </div>
+                <div class="metric-card-val">{{ notice_count }}</div>
+                <div class="metric-card-sub">
+                    <a href="{{ url_for('admin_notices') }}" style="color: var(--blue-700); font-weight: 600;">
+                        Edit announcements &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-card-top">
+                    <span>Total Complaints</span>
+                    <div class="metric-card-icon"><i class="fa-solid fa-comments"></i></div>
+                </div>
+                <div class="metric-card-val">{{ total_complaints_count }}</div>
+                <div class="metric-card-sub">
+                    <a href="{{ url_for('admin_complaints') }}" style="color: var(--blue-700); font-weight: 600;">
+                        Open complaints desk &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2 Column Overview: Urgent Complaints + Recent Notices -->
+        <div class="hero-grid" style="margin-bottom: 28px;">
+            <!-- Urgent Complaints -->
+            <div class="form-card" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <div>
+                        <h2 style="font-size: 1.3rem; color: var(--blue-900);">Pending & Active Complaints</h2>
+                        <p class="section-note" style="margin-top: 2px;">Student grievances awaiting resolution</p>
+                    </div>
+                    <a href="{{ url_for('admin_complaints') }}" class="button button-outline btn-sm">All Complaints</a>
+                </div>
+
+                {% if recent_complaints %}
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    {% for c in recent_complaints %}
+                    <div style="padding: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span class="badge badge-info">{{ c.category }}</span>
+                            {% if c.status == 'Pending' %}
+                            <span class="badge badge-pending">Pending</span>
+                            {% elif c.status == 'In Progress' %}
+                            <span class="badge badge-progress">In Progress</span>
+                            {% else %}
+                            <span class="badge badge-resolved">Resolved</span>
+                            {% endif %}
+                        </div>
+                        <strong style="color: var(--blue-900); font-size: 1rem;">{{ c.title }}</strong>
+                        <p style="color: var(--muted); font-size: 0.88rem; margin-top: 4px;">
+                            By <strong>{{ c.student_name }}</strong> · {{ c.created_at | pretty_date }}
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-note" style="text-align: center; padding: 24px;">
+                    <p style="color: #16a34a; font-weight: 700;"><i class="fa-solid fa-circle-check"></i> Great job! No pending complaints.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Admin Quick Actions & Notices List -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="form-card" style="padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h2 style="font-size: 1.3rem; color: var(--blue-900);">Active Notices</h2>
+                        <a href="{{ url_for('admin_notices') }}" class="button button-primary btn-sm">New Notice</a>
+                    </div>
+                    {% if notices %}
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        {% for n in notices[:3] %}
+                        <div style="padding-bottom: 10px; border-bottom: 1px solid var(--line);">
+                            <span class="meta">{{ n.created_at | pretty_date }}</span>
+                            <h3 style="font-size: 1rem; color: var(--blue-900); margin: 2px 0;">{{ n.title }}</h3>
+                            <p style="font-size: 0.88rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ n.description }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="empty-note">No notices published.</p>
+                    {% endif %}
+                </div>
+
+                <div class="form-card" style="padding: 20px; background: var(--blue-100); border-color: #bcd4f5;">
+                    <h3 style="font-size: 1.1rem; color: var(--blue-900); margin-bottom: 6px;">Manage Student Database</h3>
+                    <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 14px;">Enroll new students, review registered candidate profiles, and inspect academic records.</p>
+                    <a href="{{ url_for('admin_students') }}" class="button button-primary btn-sm">
+                        <i class="fa-solid fa-users-gear" style="margin-right: 6px;"></i> Open Student Directory
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

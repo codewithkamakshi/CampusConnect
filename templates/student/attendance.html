@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Records · {{ college_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Academic Eligibility</p>
+                <h1>Attendance Tracker</h1>
+                <p>Monitor your subject-wise lecture attendance and maintain minimum criteria.</p>
+            </div>
+            <div>
+                <a href="{{ url_for('student_dashboard') }}" class="button button-secondary btn-sm">
+                    <i class="fa-solid fa-arrow-left"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Overall KPI Cards -->
+        <div class="metrics-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 28px;">
+            <div class="metric-card">
+                <div class="metric-card-top">
+                    <span>Overall Attendance</span>
+                    <div class="metric-card-icon"><i class="fa-solid fa-percent"></i></div>
+                </div>
+                <div class="metric-card-val" style="color: {% if overall_percentage >= 75 %}#16a34a{% else %}#dc2626{% endif %};">
+                    {{ "%.1f"|format(overall_percentage) }}%
+                </div>
+                <div class="metric-card-sub">
+                    {{ total_attended }} of {{ total_classes }} total lectures attended
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-card-top">
+                    <span>Exam Eligibility Status</span>
+                    <div class="metric-card-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                </div>
+                <div class="metric-card-val" style="font-size: 1.35rem; color: {% if overall_percentage >= 75 %}#16a34a{% else %}#dc2626{% endif %};">
+                    {% if overall_percentage >= 75 %}
+                    Eligible
+                    {% else %}
+                    Shortage Risk
+                    {% endif %}
+                </div>
+                <div class="metric-card-sub">
+                    {% if overall_percentage >= 75 %}
+                    <span class="badge badge-success">Above 75% requirement</span>
+                    {% else %}
+                    <span class="badge badge-alert">Need attendance improvement</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-card-top">
+                    <span>Courses Monitored</span>
+                    <div class="metric-card-icon"><i class="fa-solid fa-book"></i></div>
+                </div>
+                <div class="metric-card-val">{{ records|length }}</div>
+                <div class="metric-card-sub">
+                    Across current semester subjects
+                </div>
+            </div>
+        </div>
+
+        {% if overall_percentage < 75 %}
+        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; gap: 14px;">
+            <div style="font-size: 1.8rem; color: #dc2626;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div>
+                <strong style="color: #991b1b; font-size: 1.05rem;">Attendance Shortage Alert</strong>
+                <p style="color: #7f1d1d; font-size: 0.95rem; margin-top: 2px;">
+                    Your cumulative attendance in one or more courses is below the university 75% requirement. Please meet your faculty advisor or course coordinator.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Subject-wise Table -->
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Subject</th>
+                        <th scope="col" style="text-align: center;">Conducted</th>
+                        <th scope="col" style="text-align: center;">Attended</th>
+                        <th scope="col" style="text-align: center;">Missed</th>
+                        <th scope="col" style="width: 240px;">Percentage & Progress</th>
+                        <th scope="col" style="text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in records %}
+                    {% set pct = (row.attended_classes / row.total_classes * 100) if row.total_classes > 0 else 0 %}
+                    <tr>
+                        <td>
+                            <strong style="color: var(--blue-900); font-size: 1.05rem;">{{ row.subject }}</strong>
+                        </td>
+                        <td style="text-align: center;">{{ row.total_classes }}</td>
+                        <td style="text-align: center; font-weight: 700; color: #16a34a;">{{ row.attended_classes }}</td>
+                        <td style="text-align: center; color: #dc2626;">{{ row.total_classes - row.attended_classes }}</td>
+                        <td>
+                            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem;">
+                                <span>{{ "%.1f"|format(pct) }}%</span>
+                                <span style="color: var(--muted); font-size: 0.8rem;">Min 75%</span>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-fill {% if pct >= 75 %}progress-good{% elif pct >= 65 %}progress-warning{% else %}progress-danger{% endif %}" style="width: {{ pct }}%;"></div>
+                            </div>
+                        </td>
+                        <td style="text-align: center;">
+                            {% if pct >= 75 %}
+                            <span class="badge badge-success"><i class="fa-solid fa-check"></i> Good</span>
+                            {% elif pct >= 65 %}
+                            <span class="badge badge-pending"><i class="fa-solid fa-triangle-exclamation"></i> Warning</span>
+                            {% else %}
+                            <span class="badge badge-alert"><i class="fa-solid fa-xmark"></i> Shortage</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

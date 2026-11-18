@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Students · {{ college_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Student Administration</p>
+                <h1>Student Directory & Enrollment</h1>
+                <p>View registered student profiles and enroll new candidates.</p>
+            </div>
+            <div>
+                <a href="{{ url_for('admin_dashboard') }}" class="button button-secondary btn-sm">
+                    <i class="fa-solid fa-arrow-left"></i> Admin Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Add Student Form in Expandable Card -->
+        <div class="form-card" style="margin-bottom: 32px;">
+            <details>
+                <summary style="font-size: 1.25rem; font-family: Outfit, sans-serif; font-weight: 700; color: var(--blue-900); cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;">
+                    <span><i class="fa-solid fa-user-plus" style="margin-right: 8px;"></i> Enroll New Student</span>
+                    <span class="button button-primary btn-sm">Open Enrollment Form</span>
+                </summary>
+
+                <form method="POST" action="{{ url_for('admin_add_student') }}" style="margin-top: 20px; border-top: 1px solid var(--line); padding-top: 20px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="name">Full Name *</label>
+                            <input class="form-control" type="text" id="name" name="name" required placeholder="e.g. Rahul Sharma">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Campus Email *</label>
+                            <input class="form-control" type="email" id="email" name="email" required placeholder="e.g. rahul@campusconnect.edu">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="roll_number">Roll Number *</label>
+                            <input class="form-control" type="text" id="roll_number" name="roll_number" required placeholder="e.g. BCA-2024-088">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="department">Department / Course *</label>
+                            <select class="form-control" id="department" name="department" required>
+                                <option value="Department of Computer Applications (BCA)">Computer Applications (BCA)</option>
+                                <option value="Department of Computer Science & Engineering (B.Tech)">Computer Science & Engineering (B.Tech)</option>
+                                <option value="Department of Information Technology">Information Technology (B.Sc IT)</option>
+                                <option value="Department of Management Studies (BBA)">Management Studies (BBA)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="semester">Semester *</label>
+                            <select class="form-control" id="semester" name="semester" required>
+                                <option value="Semester 1">Semester 1</option>
+                                <option value="Semester 2">Semester 2</option>
+                                <option value="Semester 3" selected>Semester 3</option>
+                                <option value="Semester 4">Semester 4</option>
+                                <option value="Semester 5">Semester 5</option>
+                                <option value="Semester 6">Semester 6</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input class="form-control" type="text" id="phone" name="phone" placeholder="+91 98765 00000">
+                        </div>
+
+                        <div class="form-group form-full">
+                            <label for="password">Initial Account Password *</label>
+                            <input class="form-control" type="password" id="password" name="password" required value="Student@123">
+                            <span class="form-hint">Default password is set to Student@123. The student can sign in immediately.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="button button-primary">
+                            <i class="fa-solid fa-check" style="margin-right: 6px;"></i> Enroll & Create Account
+                        </button>
+                    </div>
+                </form>
+            </details>
+        </div>
+
+        <!-- Student List -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="font-size: 1.4rem; color: var(--blue-900);">
+                <i class="fa-solid fa-graduation-cap" style="margin-right: 8px;"></i> Registered Students
+            </h2>
+            <span class="badge badge-info">{{ students|length }} Students Enrolled</span>
+        </div>
+
+        {% if students %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Student Name & Roll No</th>
+                        <th scope="col">Email & Contact</th>
+                        <th scope="col">Department & Semester</th>
+                        <th scope="col" style="text-align: center;">Enrolled On</th>
+                        <th scope="col" style="text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>
+                            <strong style="color: var(--blue-900); font-size: 1.05rem;">{{ s.name }}</strong>
+                            <p style="font-size: 0.88rem; color: var(--blue-700); font-weight: 700;">{{ s.roll_number or 'No Roll No' }}</p>
+                        </td>
+                        <td>
+                            <div>{{ s.email }}</div>
+                            <small style="color: var(--muted);"><i class="fa-solid fa-phone"></i> {{ s.phone or 'Not provided' }}</small>
+                        </td>
+                        <td>
+                            <div>{{ s.department or 'General' }}</div>
+                            <span class="badge badge-info">{{ s.semester or 'Semester 1' }}</span>
+                        </td>
+                        <td style="text-align: center; color: var(--muted); font-size: 0.9rem;">
+                            {{ s.created_at | pretty_date }}
+                        </td>
+                        <td style="text-align: center;">
+                            <form method="POST" action="{{ url_for('admin_delete_student', user_id=s.id) }}" onsubmit="return confirm('Are you sure you want to remove {{ s.name }}? This will remove all their records.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="button button-danger btn-sm" title="Remove Student">
+                                    <i class="fa-solid fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-note">No students registered.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

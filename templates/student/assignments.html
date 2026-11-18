@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments · {{ college_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Academic Coursework</p>
+                <h1>Assignments & Submissions</h1>
+                <p>Track your homework tasks, project milestones, and evaluation grades.</p>
+            </div>
+            <div>
+                <a href="{{ url_for('student_dashboard') }}" class="button button-secondary btn-sm">
+                    <i class="fa-solid fa-arrow-left"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        {% if assignments %}
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            {% for item in assignments %}
+            <div class="form-card" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+                    <div>
+                        <span class="badge badge-info" style="margin-bottom: 6px;">{{ item.subject }}</span>
+                        <h2 style="font-size: 1.35rem; color: var(--blue-900);">{{ item.title }}</h2>
+                    </div>
+                    <div>
+                        {% if item.submission_status == 'Graded' %}
+                        <span class="badge badge-success"><i class="fa-solid fa-star"></i> Graded: {{ item.marks_obtained }}/{{ item.max_marks }} Marks</span>
+                        {% elif item.submission_status == 'Submitted' %}
+                        <span class="badge badge-progress"><i class="fa-solid fa-circle-check"></i> Submitted</span>
+                        {% else %}
+                        <span class="badge badge-pending"><i class="fa-solid fa-hourglass-half"></i> Pending Submission</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <p style="color: var(--ink); line-height: 1.6; margin-bottom: 16px;">{{ item.description }}</p>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 14px; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; gap: 18px; font-size: 0.92rem; color: var(--muted);">
+                        <span><i class="fa-regular fa-calendar-xmark" style="margin-right: 6px;"></i><strong>Deadline:</strong> {{ item.due_date | pretty_date }}</span>
+                        <span><i class="fa-solid fa-award" style="margin-right: 6px;"></i><strong>Max Score:</strong> {{ item.max_marks }} pts</span>
+                    </div>
+
+                    {% if item.submission_status in ['Submitted', 'Graded'] %}
+                    <div style="font-size: 0.9rem; color: var(--muted);">
+                        <i class="fa-solid fa-circle-info"></i> Submitted on: <strong>{{ item.submitted_at | pretty_date }}</strong>
+                        {% if item.submission_text %}
+                        <p style="font-style: italic; color: var(--ink); margin-top: 4px;">"{{ item.submission_text }}"</p>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div>
+                        <details>
+                            <summary class="button button-primary btn-sm" style="cursor: pointer; list-style: none;">
+                                <i class="fa-solid fa-upload" style="margin-right: 6px;"></i> Submit Assignment
+                            </summary>
+                            <form method="POST" action="{{ url_for('submit_assignment', assignment_id=item.id) }}" style="margin-top: 14px; background: var(--bg); padding: 16px; border-radius: 12px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="form-group">
+                                    <label for="sub_text_{{ item.id }}">Submission Note / Repository Link / Solution</label>
+                                    <textarea class="form-control" id="sub_text_{{ item.id }}" name="submission_text" required placeholder="Paste GitHub repository URL, Google Drive link, or write your solution summary here..."></textarea>
+                                </div>
+                                <button type="submit" class="button button-success btn-sm">
+                                    <i class="fa-solid fa-paper-plane" style="margin-right: 6px;"></i> Submit for Evaluation
+                                </button>
+                            </form>
+                        </details>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-note">No assignments posted for your course.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

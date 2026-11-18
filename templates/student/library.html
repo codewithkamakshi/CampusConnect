@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Library Services · {{ college_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Learning Resource Center</p>
+                <h1>Campus Library Portal</h1>
+                <p>Browse books catalog, verify textbook availability, and track your active book loans.</p>
+            </div>
+            <div>
+                <a href="{{ url_for('student_dashboard') }}" class="button button-secondary btn-sm">
+                    <i class="fa-solid fa-arrow-left"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Library Notice Banner -->
+        <div style="background: var(--blue-100); border: 1px solid #bdd5f8; border-radius: var(--radius); padding: 18px 24px; margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <div style="width: 44px; height: 44px; border-radius: 12px; background: var(--blue-900); color: #fff; display: grid; place-items: center; font-size: 1.2rem;">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                </div>
+                <div>
+                    <strong style="color: var(--blue-900); font-size: 1.05rem;">Central Library Operating Hours</strong>
+                    <p style="color: var(--muted); font-size: 0.92rem; margin-top: 2px;">Monday – Friday: 8:00 AM – 7:00 PM · Saturday: 9:00 AM – 1:00 PM</p>
+                </div>
+            </div>
+            <div>
+                <span class="badge badge-info"><i class="fa-solid fa-wifi"></i> Digital Reading Hall & Wi-Fi Enabled</span>
+            </div>
+        </div>
+
+        <!-- Section 1: My Borrowed Books -->
+        <div style="margin-bottom: 36px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h2 style="font-size: 1.4rem; color: var(--blue-900);"><i class="fa-solid fa-clock-rotate-left" style="margin-right: 8px;"></i> My Borrowed Books</h2>
+                <span class="badge badge-info">{{ loans|length }} Book Loans on Record</span>
+            </div>
+
+            {% if loans %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Book Title & Author</th>
+                            <th scope="col" style="text-align: center;">Issued Date</th>
+                            <th scope="col" style="text-align: center;">Due Return Date</th>
+                            <th scope="col" style="text-align: center;">Returned Date</th>
+                            <th scope="col" style="text-align: center;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loan in loans %}
+                        <tr>
+                            <td>
+                                <strong style="color: var(--blue-900);">{{ loan.title }}</strong>
+                                <p style="font-size: 0.88rem; color: var(--muted);">by {{ loan.author }} · ISBN: {{ loan.isbn }}</p>
+                            </td>
+                            <td style="text-align: center;">{{ loan.issue_date | pretty_date }}</td>
+                            <td style="text-align: center; font-weight: 700; color: var(--blue-900);">{{ loan.due_date | pretty_date }}</td>
+                            <td style="text-align: center; color: var(--muted);">
+                                {{ loan.return_date | pretty_date if loan.return_date else '—' }}
+                            </td>
+                            <td style="text-align: center;">
+                                {% if loan.status == 'Issued' %}
+                                <span class="badge badge-progress"><i class="fa-solid fa-book-open-reader"></i> Currently Issued</span>
+                                {% else %}
+                                <span class="badge badge-success"><i class="fa-solid fa-check"></i> Returned</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-note">You currently have no active or past book loans.</p>
+            {% endif %}
+        </div>
+
+        <!-- Section 2: Library Catalog -->
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                <h2 style="font-size: 1.4rem; color: var(--blue-900);"><i class="fa-solid fa-books" style="margin-right: 8px;"></i> Textbooks & Reference Catalog</h2>
+                <span class="badge badge-info">{{ books|length }} Titles in Catalog</span>
+            </div>
+
+            {% if books %}
+            <div class="list-grid">
+                {% for b in books %}
+                <article class="record-card" style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+                            <span class="badge badge-info">{{ b.category }}</span>
+                            {% if b.available_copies > 0 %}
+                            <span class="badge badge-success"><i class="fa-solid fa-check"></i> {{ b.available_copies }} of {{ b.total_copies }} Available</span>
+                            {% else %}
+                            <span class="badge badge-alert"><i class="fa-solid fa-xmark"></i> Out of Stock</span>
+                            {% endif %}
+                        </div>
+                        <h3 style="font-size: 1.2rem; color: var(--blue-900); margin-bottom: 6px;">{{ b.title }}</h3>
+                        <p style="color: var(--muted); font-size: 0.92rem;"><i class="fa-solid fa-feather"></i> Author: <strong>{{ b.author }}</strong></p>
+                        <p style="color: var(--muted); font-size: 0.88rem; margin-top: 4px;"><i class="fa-solid fa-barcode"></i> ISBN: {{ b.isbn }}</p>
+                    </div>
+                    <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--muted);">
+                        <i class="fa-solid fa-location-dot"></i> Available at Central Library Stack Room 2
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-note">No books in catalog.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

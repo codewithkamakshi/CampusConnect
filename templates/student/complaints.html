@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint Tracking · {{ college_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">Student Grievance Redressal</p>
+                <h1>Complaint Registration & Tracking</h1>
+                <p>Register campus grievances and track progress through our transparent resolution process.</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="{{ url_for('new_complaint') }}" class="button button-primary btn-sm">
+                    <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Register New Complaint
+                </a>
+                <a href="{{ url_for('student_dashboard') }}" class="button button-secondary btn-sm">
+                    <i class="fa-solid fa-arrow-left"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        {% if complaints %}
+        <div class="timeline">
+            {% for item in complaints %}
+            <div class="timeline-item">
+                <div class="timeline-head">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span class="badge badge-info">{{ item.category }}</span>
+                        <h2 style="font-size: 1.25rem; color: var(--blue-900); margin: 0;">{{ item.title }}</h2>
+                    </div>
+                    <div>
+                        {% if item.status == 'Resolved' %}
+                        <span class="badge badge-resolved"><i class="fa-solid fa-circle-check"></i> Resolved</span>
+                        {% elif item.status == 'In Progress' %}
+                        <span class="badge badge-progress"><i class="fa-solid fa-spinner fa-spin"></i> In Progress</span>
+                        {% else %}
+                        <span class="badge badge-pending"><i class="fa-solid fa-clock"></i> Pending Review</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <p style="color: var(--ink); line-height: 1.6; margin: 10px 0;">{{ item.description }}</p>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; flex-wrap: wrap; gap: 8px;">
+                    <span><i class="fa-regular fa-calendar" style="margin-right: 4px;"></i> Filed on {{ item.created_at | pretty_date }}</span>
+                    <span><i class="fa-solid fa-ticket" style="margin-right: 4px;"></i> Ticket ID: #CMP-{{ item.id }}</span>
+                </div>
+
+                {% if item.admin_remark %}
+                <div class="timeline-remark">
+                    <strong><i class="fa-solid fa-reply" style="margin-right: 6px;"></i> Administration Response / Resolution Notes:</strong>
+                    <p style="margin-top: 4px; color: var(--ink);">{{ item.admin_remark }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-note" style="text-align: center; padding: 40px 20px;">
+            <p style="font-size: 1.2rem; font-weight: 600; color: var(--muted); margin-bottom: 8px;">No complaints filed.</p>
+            <p style="margin-bottom: 18px;">If you face any issues with facilities, classroom projectors, library, or canteen, let us know.</p>
+            <a href="{{ url_for('new_complaint') }}" class="button button-primary btn-sm">
+                <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Register Your First Complaint
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
